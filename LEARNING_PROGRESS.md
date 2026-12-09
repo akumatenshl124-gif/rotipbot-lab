@@ -1,8 +1,8 @@
 # Tiến độ học — điểm bắt đầu cho phiên mới
-Cập nhật: 2026-12-08. Trạng thái dựa trên xác nhận trong buổi học, không suy ra điểm số website.
+Cập nhật: 2026-12-09. Trạng thái dựa trên xác nhận trong buổi học, không suy ra điểm số website.
 
 ## Môi trường
-- Đã thực hành Python/OpenCV/NumPy bằng VS Code, Ubuntu, môi trường .venv. Hiện có thể học trên Windows; trước khi đưa lệnh, xác định hệ điều hành của phiên đó nếu cần. Không mặc định đã cài Python/venv trên Windows.
+- Đã thực hành Python/OpenCV/NumPy bằng VS Code, Ubuntu, môi trường .venv. Phiên 09/12 thực hành trên Ubuntu/VS Code; có thể học trên Windows ở phiên khác; trước khi đưa lệnh, xác định hệ điều hành của phiên đó nếu cần. Không mặc định đã cài Python/venv trên Windows.
 - Thư mục dự án Python cục bộ và repo website là hai thứ khác nhau. Không cần clone repo để học.
 
 ## Đã học / thực hành
@@ -15,12 +15,20 @@ Cập nhật: 2026-12-08. Trạng thái dựa trên xác nhận trong buổi h�
 - solvePnP, K, pháp tuyến, Rodrigues, RANSAC: đã giới thiệu, CHƯA xác nhận thực hành/hiểu sâu.
 - Hai bài tập trên website b01 (Python/ảnh số) và b02 (ArUco 2D), đã xuất bản nội dung lên repo. Không biết kết quả bài làm browser.
 
-## BÀI TIẾP THEO — Mục 1.1 giáo trình chính
-Không gian màu RGB, BGR, Grayscale, HSV. Giải thích ảnh 3 kênh và ảnh xám bằng ví dụ đơn giản. Thực hành đọc một ảnh có vật thể, dùng cv2.cvtColor, xem ảnh xám và HSV (giải thích HSV là dữ liệu, không hiển thị như BGR nếu muốn nhìn màu đúng). Kiểm tra shape/dtype và ý nghĩa từng kênh. Một bài nhỏ mỗi lượt, chưa sang ROI/threshold khi chưa kiểm tra hiểu.
-Không cần nhắc lại toàn bộ các phần đã hoàn thành. Nếu người học muốn quay lại Pinhole, ôn 2 câu tính Z trước khi sang X,Y.
+## Mục 1.1 — đã học đủ nội dung (09/12)
+- RGB/BGR, grayscale, HSV, split, shape/dtype; người học xác nhận hoàn thành. Đã sửa nhầm H/W ở câu hỏi shape và ROI; cần củng cố.
+- ROI slicing, resize/interpolation; tọa độ ROI và ảnh gốc, rectangle/circle/putText, copy; đã giảng, chưa kiểm chứng riêng bài code tổng hợp.
+- Threshold BINARY/INV, inRange (hai biên bao gồm), mask/result bitwise_and; ảnh thực nghiệm túi nilon trắng trên nền nâu cho thấy HSV lọc nền tốt nhưng ngưỡng V_min cao làm mất quai. Đã thử Grayscale và HSV, có ảnh kết quả.
+- Trackbar 6 ngưỡng HSV, callback/pass/lambda, polling, waitKey và q; đã xác nhận chạy, có screenshot, chưa ghi bộ ngưỡng tối ưu cuối cùng.
+- Gaussian/Median, kernel và phép tính; người học xác nhận xong blur, chưa nộp bài tính riêng.
+- Erosion/Dilation min/max, np.ones/zeros/uint8 và kernel chữ thập; trả lời đúng 2/2 câu. Opening/Closing đã thực hành, screenshot Final cho thấy thân túi liền, hai quai rõ hơn, vẫn còn dải trắng mép dưới và biên không đều. Không có đo IoU hoặc FPS, chưa khẳng định ổn định trên webcam.
+- Baseline đề xuất: ROI nếu cần, threshold (gray hoặc HSV), blur/morphology phù hợp, chọn vùng chính. Không dùng kernel lớn để bù mất chi tiết; thử từng tham số. Đây là đề xuất của dự án, không phải thuật toán nguyên bản của paper.
+
+## BÀI TIẾP THEO — Mục 1.2
+Đã giới thiệu findContours, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE, max theo contourArea và drawContours trên Final Mask; chưa nhận kết quả thực hành contour. Để theo giáo trình, bắt đầu Sobel/gradient (bản chất chênh lệch mức xám, Gx/Gy, kiểu số có dấu), rồi Canny; quay lại contour, kiểm tra code đã giới thiệu, tính tâm moments, bounding box, Hough, Harris/Shi–Tomasi và góc/hướng/phân giác. Mỗi lượt một bước. Không cần học lại 1.1 trừ khi debug/củng cố. Nếu người học muốn tiếp demo contour trước, nói rõ Sobel/Canny còn thiếu.
 
 ## Hàng đợi học
-1. Không gian màu → ROI/resize → threshold → Gaussian/Median → morphology; bài nhỏ tách vật thể khỏi nền, chọn nền/ánh sáng thích hợp cho nilon.
+1. Mục 1.1 đã học đủ; đã thực hành tách nền ảnh tĩnh, còn kiểm tra độ ổn định và củng cố H/W.
 2. Sobel/Canny → contour/bounding box → Hough → Harris/Shi–Tomasi → góc, tâm, hướng và đường phân giác vật thể không gắn marker. Đây là phần đã nhảy qua vì cần demo gấp.
 3. Pinhole (ôn Z, học X/Y) → ma trận K → méo ống kính → checkerboard/calibration/reprojection error.
 4. ArUco đã làm 2D → solvePnP 6D → R,t/normal → biến đổi thuần nhất → hand-eye → kiểm chứng pose UR3. Không chạy UR3 bằng số giả định.
