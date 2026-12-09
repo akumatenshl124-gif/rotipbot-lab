@@ -441,5 +441,229 @@ const BUILTIN = [
         ]
       }
     ]
+  },
+  {
+    "id": "b03",
+    "number": 3,
+    "phase": 1,
+    "title": "Tiền xử lý ảnh – tổng ôn mục 1.1",
+    "summary": "Ôn không gian màu, ROI/resize, phân ngưỡng, Trackbar, lọc nhiễu và Morphology qua bài toán tách nền vật liệu mỏng.",
+    "duration": "Ôn tập và thực hành",
+    "topics": [
+      "BGR/Grayscale/HSV",
+      "ROI và Resize",
+      "Threshold, inRange, mask/result",
+      "Trackbar và phím q",
+      "Gaussian/Median",
+      "Erosion/Dilation/Opening/Closing"
+    ],
+    "reference": "Kế hoạch học phần mềm, mục 1.1. Baseline OpenCV đề xuất cho RoTipBot; không phải pipeline nguyên bản trong bài báo.",
+    "notes": [
+      [
+        "Thứ tự kích thước",
+        "shape=(H,W,C), ảnh xám (H,W); ROI=img[y:y+h,x:x+w]; resize(img,(w,h)). Tọa độ ROI cộng offset để về ảnh gốc."
+      ],
+      [
+        "HSV và mask",
+        "HSV 8-bit thông thường H=0..179, S,V=0..255. imshow trực tiếp HSV cho màu sai; inRange kiểm tra cả ba kênh, gồm hai biên. Result giữ pixel BGR nơi mask khác 0."
+      ],
+      [
+        "Trackbar",
+        "Tạo thanh trượt một lần, đọc vị trí và tính mask trong vòng lặp. Callback lambda x: None khi dùng polling."
+      ],
+      [
+        "Lọc nhiễu",
+        "Gaussian là trung bình có trọng số, Median là trung vị. Cả hai đọc vùng lân cận từ ảnh đầu vào và ghi giá trị mới tại tâm."
+      ],
+      [
+        "Morphology",
+        "Kernel khác 0 chọn phần tử. Erosion=min, Dilation=max, Opening=Erosion→Dilation, Closing=Dilation→Erosion. Kernel lớn làm mất chi tiết."
+      ],
+      [
+        "Đánh giá",
+        "Chọn ngưỡng trên ảnh thật, thử từng tham số. Mask đủ tốt để tìm contour không có nghĩa đã chính xác tuyệt đối; chưa suy ra pose 3D từ 2D."
+      ]
+    ],
+    "quiz": [
+      {
+        "q": "Ảnh BGR 640×480 chuyển sang xám có shape nào?",
+        "options": [
+          "(640,480)",
+          "(480,640)",
+          "(480,640,3)",
+          "(640,480,1)"
+        ],
+        "answer": 1,
+        "explain": "NumPy lưu hàng trước cột, ảnh xám chỉ có hai chiều."
+      },
+      {
+        "q": "ROI img[80:230,50:150] từ ảnh màu đủ lớn có shape gì?",
+        "options": [
+          "(100,150,3)",
+          "(150,100,3)",
+          "(230,150,3)",
+          "(150,100)"
+        ],
+        "answer": 1,
+        "explain": "H=230−80=150, W=150−50=100."
+      },
+      {
+        "q": "cv2.resize(img,(300,200)) tạo ảnh màu có shape gì?",
+        "options": [
+          "(300,200,3)",
+          "(200,300)",
+          "(200,300,3)",
+          "Không đổi"
+        ],
+        "answer": 2,
+        "explain": "resize nhận (W,H), shape trả (H,W,C)."
+      },
+      {
+        "q": "inRange với lower=[0,0,120], upper=[179,60,255], pixel HSV=[90,60,120] cho gì?",
+        "options": [
+          "0",
+          "60",
+          "120",
+          "255"
+        ],
+        "answer": 3,
+        "explain": "Cả ba kênh nằm trong khoảng, bao gồm hai biên."
+      },
+      {
+        "q": "Mask bằng 0 thì bitwise_and(img,img,mask=mask) trả pixel nào ở vị trí đó?",
+        "options": [
+          "Pixel gốc",
+          "(0,0,0)",
+          "(255,255,255)",
+          "Pixel HSV"
+        ],
+        "answer": 1,
+        "explain": "Ảnh kết quả mới có pixel đen ở vùng không được mask chọn."
+      },
+      {
+        "q": "Với 8 pixel bằng 20 và một pixel 255 tại góc của cửa sổ 3×3, Gaussian kernel [1,2,1;2,4,2;1,2,1]/16 cho giá trị tâm xấp xỉ bao nhiêu?",
+        "options": [
+          "20",
+          "255",
+          "35",
+          "79"
+        ],
+        "answer": 2,
+        "explain": "(20×15+255)/16=34.6875, làm tròn 35."
+      },
+      {
+        "q": "Vẫn cửa sổ ở câu trên, Median cho giá trị tâm bao nhiêu?",
+        "options": [
+          "20",
+          "35",
+          "255",
+          "0"
+        ],
+        "answer": 0,
+        "explain": "Giá trị thứ 5 sau sắp xếp là 20, không phụ thuộc vị trí điểm 255 trong cửa sổ."
+      },
+      {
+        "q": "Ghép phép toán nào để xóa đốm trắng rồi lấp lỗ đen nhỏ?",
+        "options": [
+          "Closing rồi Erosion",
+          "Opening rồi Closing",
+          "Dilation hai lần",
+          "Erosion hai lần"
+        ],
+        "answer": 1,
+        "explain": "Opening xóa đốm trắng nhỏ, Closing lấp lỗ/khe đen nhỏ. Cần chọn kernel phù hợp."
+      }
+    ],
+    "written": [
+      {
+        "id": "w1",
+        "title": "Debug quai túi bị mất",
+        "prompt": "Mask HSV bị mất một phần quai túi trắng trong vùng tối; nền nâu vẫn đen. Nêu cách kiểm tra H/S/V, thứ tự thử tham số và giới hạn của Closing.",
+        "hint": "Kiểm tra pixel gốc; giữ các tham số khác cố định; không coi V_min là nguyên nhân đã đo nếu chưa có số liệu.",
+        "solution": "Lấy mẫu HSV trên quai bị mất, thân túi và nền. So với lower/upper; H không giới hạn khi lọc trắng, thử giảm V_min nếu vùng tối dưới ngưỡng, tăng S_max nếu vượt ngưỡng S. Mỗi lần đổi một tham số, so mask và ảnh gốc. Closing chỉ nối khe/lấp lỗ nhỏ; không tái tạo chính xác phần lớn bị mất, kernel lớn có thể nối nhầm nền.",
+        "rubric": [
+          "Kiểm tra pixel thật",
+          "Thay đổi từng tham số",
+          "Nêu giới hạn morphology"
+        ]
+      },
+      {
+        "id": "w2",
+        "title": "So sánh hai baseline",
+        "prompt": "Lập kế hoạch so sánh Grayscale và HSV trên túi nilon dưới vài điều kiện ánh sáng, gồm tiêu chí đánh giá hình dạng và tốc độ.",
+        "hint": "Cùng ảnh, cùng ROI và hậu xử lý; nếu có mask gán nhãn thì dùng IoU.",
+        "solution": "Dùng cùng tập ảnh và cùng vùng quan sát, thử nhiều mức sáng và nếp gấp. Ghi bộ ngưỡng, kiểm tra mất quai/nhiễu nền; nếu có mask chuẩn đo IoU = giao/hợp. Đo thời gian xử lý nhiều lần cùng máy và kích thước ảnh. Báo cáo kết quả thật, chưa kết luận HSV luôn hơn Gray.",
+        "rubric": [
+          "Điều kiện so sánh công bằng",
+          "Tiêu chí chất lượng",
+          "Đo tốc độ và không bịa kết quả"
+        ]
+      }
+    ],
+    "coding": [
+      {
+        "id": "c1",
+        "title": "ROI, ảnh xám và Resize",
+        "file": "src/review_roi.py",
+        "input": "test.jpg rộng ít nhất 350, cao ít nhất 280 pixel",
+        "output": "ROI màu (200,300,3), ảnh xám (200,300), ảnh resize (100,150)",
+        "steps": [
+          "Đọc ảnh, kiểm tra kích thước.",
+          "Cắt ROI từ (50,80), rộng 300 cao 200.",
+          "Chuyển xám, resize 150×100, in shape."
+        ],
+        "hint": "y trước x khi slicing; resize nhận (width,height).",
+        "starter": "import cv2\n\n# TODO: đọc ảnh, ROI, grayscale, resize\n",
+        "solution": "import cv2\nimg = cv2.imread('test.jpg')\nif img is None or img.shape[0] < 280 or img.shape[1] < 350:\n    raise ValueError('Anh khong hop le hoac qua nho')\nroi = img[80:280, 50:350].copy()\ngray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)\nsmall = cv2.resize(gray, (150, 100), interpolation=cv2.INTER_AREA)\nprint(roi.shape, gray.shape, small.shape)\ncv2.imshow('ROI', roi)\ncv2.imshow('Small', small)\nwhile cv2.waitKey(0) & 0xFF != ord('q'):\n    pass\ncv2.destroyAllWindows()\n",
+        "explain": "Không thay đổi thứ tự H/W trong shape; waitKey(0) chờ phím trên ảnh tĩnh.",
+        "rubric": [
+          "ROI đúng kích thước",
+          "Chuyển xám và resize đúng",
+          "In shape, hiển thị và thoát q"
+        ]
+      },
+      {
+        "id": "c2",
+        "title": "HSV Trackbar tìm ngưỡng",
+        "file": "src/review_trackbar.py",
+        "input": "test.jpg ảnh túi nilon",
+        "output": "Mask và Result cập nhật khi kéo S_max, V_min; in ngưỡng khi thoát",
+        "steps": [
+          "Đọc ảnh, chuyển HSV một lần.",
+          "Tạo hai trackbar, H giữ 0..179.",
+          "Đọc ngưỡng và cập nhật mask/result trong loop."
+        ],
+        "hint": "createTrackbar ngoài loop, getTrackbarPos trong loop.",
+        "starter": "import cv2\nimport numpy as np\n\n# TODO: HSV, trackbar, mask/result\n",
+        "solution": "import cv2\nimport numpy as np\nimg = cv2.imread('test.jpg')\nif img is None:\n    raise FileNotFoundError('test.jpg')\nhsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)\ncv2.namedWindow('Controls')\ncv2.createTrackbar('S_max', 'Controls', 60, 255, lambda x: None)\ncv2.createTrackbar('V_min', 'Controls', 120, 255, lambda x: None)\nwhile True:\n    s = cv2.getTrackbarPos('S_max', 'Controls')\n    v = cv2.getTrackbarPos('V_min', 'Controls')\n    mask = cv2.inRange(hsv, np.array([0,0,v]), np.array([179,s,255]))\n    result = cv2.bitwise_and(img, img, mask=mask)\n    cv2.imshow('Mask', mask)\n    cv2.imshow('Result', result)\n    if cv2.waitKey(1) & 0xFF == ord('q'):\n        break\nprint('S_max:', s, 'V_min:', v)\ncv2.destroyAllWindows()\n",
+        "explain": "Hai thanh trượt là đủ cho baseline lọc vật trắng; giá trị ban đầu chỉ là thử nghiệm.",
+        "rubric": [
+          "Tạo đúng trackbar",
+          "Mask cập nhật theo ngưỡng",
+          "Ghi bộ ngưỡng thực tế"
+        ]
+      },
+      {
+        "id": "c3",
+        "title": "So sánh lọc nhiễu và Morphology",
+        "file": "src/review_clean_mask.py",
+        "input": "test.jpg và bộ ngưỡng HSV đã tìm",
+        "output": "Mask, Median, Opening, Closing, Final và Result; so sánh kernel 3/5/7",
+        "steps": [
+          "Tạo mask từ HSV.",
+          "Thử Median trên mask, Opening và Closing trên mask.",
+          "Kết hợp Open→Close, thử kích thước kernel và nhận xét."
+        ],
+        "hint": "np.ones((k,k),np.uint8); morphologyEx; giữ cùng mask khi so sánh.",
+        "starter": "import cv2\nimport numpy as np\n\n# TODO: mask và các phép xử lý\n",
+        "solution": "import cv2\nimport numpy as np\nimg = cv2.imread('test.jpg')\nif img is None:\n    raise FileNotFoundError('test.jpg')\nhsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)\n# Thay bang nguong thuc nghiem\nmask = cv2.inRange(hsv, np.array([0,0,120]), np.array([179,60,255]))\nk = 3  # thu 5 va 7\nkernel = np.ones((k,k), np.uint8)\nmedian = cv2.medianBlur(mask, k)\nopening = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)\nclosing = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)\nfinal = cv2.morphologyEx(opening, cv2.MORPH_CLOSE, kernel)\nresult = cv2.bitwise_and(img,img,mask=final)\nfor name, image in [('Mask',mask),('Median',median),('Opening',opening),('Closing',closing),('Final',final),('Result',result)]:\n    cv2.imshow(name,image)\nwhile cv2.waitKey(0) & 0xFF != ord('q'):\n    pass\ncv2.destroyAllWindows()\n",
+        "explain": "Median có thể lọc mask nhị phân mà vẫn giữ 0/255. So sánh cùng ảnh; chọn kernel nhỏ nhất đủ tốt, không giả định final luôn tối ưu.",
+        "rubric": [
+          "Mask đúng kiểu",
+          "So sánh riêng và kết hợp",
+          "Nhận xét mất chi tiết và nhiễu nền"
+        ]
+      }
+    ]
   }
 ];
